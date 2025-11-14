@@ -1,0 +1,13 @@
+check: && test
+	uv run black --check .
+	uv run ruff check .
+	uv run ty check
+
+format:
+	uv run black .
+
+test:
+	uv run pytest
+
+benchmark:
+	hyperfine --warmup 5 -r 25 'uv run prevalence/benchmark.py'

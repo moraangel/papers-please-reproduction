@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json.schemastore.org/chrome-manifest.json",
+  "manifest_version": 3,
+  "version": "0.1.0",
+  "name": "yotea",
+  "description": "yoti age estimation",
+  "icons": {
+    "16": "images/icon.png",
+    "32": "images/icon.png",
+    "48": "images/icon.png",
+    "64": "images/icon.png",
+    "128": "images/icon.png"
+  },
+  "permissions": ["userScripts"],
+  "chromium:permissions": ["userScripts"],
+  "host_permissions": ["https://age.yoti.com/*"],
+  "background": {
+    "chromium:service_worker": "background.ts"
+  },
+  "author": "Shreyas Minocha"
+}

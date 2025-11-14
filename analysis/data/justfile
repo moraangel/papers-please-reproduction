@@ -1,0 +1,11 @@
+decompress:
+    ouch d ga.csv.gz
+    ouch d ny.csv.gz
+    ouch d tx.csv.gz
+    ouch d klazify.tar.gz
+
+compress:
+    ouch c ga.csv{,.gz}
+    ouch c ny.csv{,.gz}
+    ouch c tx.csv{,.gz}
+    ouch c klazify klazify.tar.gz
