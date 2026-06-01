@@ -2,19 +2,23 @@ import matplotlib
 
 from .avp import PROVIDER_NAMES
 from .interpret import load_dfs, process_dfs
-from .plots import (
+from .interpret.plots import (
     plot_counts_side_by_side,
     plot_rta_vs_non_rta,
 )
 
-if __name__ == "__main__":
+
+def main():
+    RTA_VS_NON_RTA = True
+    BAR = True
+    BAR_RTA = True
+    BAR_NON_RTA = True
+
     BASE = "./data"
     REGION_LIST = ["ga", "tx", "ny"]
 
     og_frames = load_dfs(BASE, REGION_LIST)
     frames, meta_frames = process_dfs(og_frames)
-
-    tx = frames["tx"]
 
     matplotlib.use("pgf")
     matplotlib.rcParams.update(
@@ -28,20 +32,15 @@ if __name__ == "__main__":
 
     providers = PROVIDER_NAMES
 
-    RTA_VS_NON_RTA = True
-    BAR = False
-    BAR_RTA = False
-    BAR_NON_RTA = False
-
-    if RTA_VS_NON_RTA:
-        rta_vs_non_rta_fig = plot_rta_vs_non_rta(frames, providers, figure_size=(8, 5))
-        rta_vs_non_rta_fig.savefig("figures/rta-vs-non-rta.pgf")
-
     if BAR:
         bar_fig = plot_counts_side_by_side(
             frames, providers, top_k=6, figure_size=(8, 6)
         )
         bar_fig.savefig("figures/bar.pgf")
+
+    if RTA_VS_NON_RTA:
+        rta_vs_non_rta_fig = plot_rta_vs_non_rta(frames, providers, figure_size=(8, 4))
+        rta_vs_non_rta_fig.savefig("figures/rta-vs-non-rta.pgf", bbox_inches="tight")
 
     if BAR_RTA:
         bar_fig_rta_sites_only = plot_counts_side_by_side(
@@ -64,3 +63,7 @@ if __name__ == "__main__":
             figure_size=(8, 6),
         )
         bar_fig_non_rta_sites_only.savefig("figures/bar-non-rta.pgf")
+
+
+if __name__ == "__main__":
+    main()

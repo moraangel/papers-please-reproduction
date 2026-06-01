@@ -98,7 +98,7 @@ def test_agegate_yoti():
 
 
 def test_xh():
-    with open("prevalence/fixtures/xhamster1.desi.html") as f:
+    with open("src/prevalence/fixtures/xhamster1.desi.html") as f:
         webpage = f.read()
         soup = BeautifulSoup(webpage, "lxml")
         assert not Detector.detect(Veriff.run_checks(webpage, soup))
@@ -106,7 +106,7 @@ def test_xh():
 
 
 def test_base64_false_positives():
-    with open("prevalence/fixtures/www.cyberabadpolice.gov.in.html") as f:
+    with open("src/prevalence/fixtures/www.cyberabadpolice.gov.in.html") as f:
         webpage = f.read()
         soup = BeautifulSoup(webpage, "lxml")
         assert not Detector.detect(Yoti.run_checks(webpage, soup))

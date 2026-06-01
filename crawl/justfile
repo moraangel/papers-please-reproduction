@@ -1,0 +1,10 @@
+format:
+    black .
+
+check:
+    ruff check .
+
+build-sif:
+    docker build -q -t crawler --network=host ./crawler | xargs -I {} docker save {} -o ./crawler.tar
+    apptainer build --force ./crawler.sif docker-archive://./crawler.tar
+    rm crawler.tar

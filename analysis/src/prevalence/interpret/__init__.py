@@ -7,7 +7,7 @@ from collections import Counter
 import pandas as pd
 
 import prevalence.avp as avp
-from .avp import PROVIDER_NAMES
+from ..avp import PROVIDER_NAMES
 
 
 def load_dfs(base: str, region_list: list[str]) -> dict[str, pd.DataFrame]:

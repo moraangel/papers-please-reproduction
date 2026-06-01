@@ -3,11 +3,9 @@ from typing import Optional, Callable
 import matplotlib.pyplot as plt
 import pandas as pd
 import numpy as np
-import upsetplot
-from upsetplot import UpSet
 
-from .avp import COLUMN_NAMES
-from .interpret import count_sites_with_at_least_one_provider
+from ..avp import COLUMN_NAMES
+from ..interpret import count_sites_with_at_least_one_provider
 
 plt.style.use("seaborn-v0_8-colorblind")
 plt.rcParams.update(
@@ -121,113 +119,48 @@ def plot_rta_vs_non_rta(
         for s, df in frames.items()
     }
 
-    fig, (ax_top, ax_bottom) = plt.subplots(
-        2, 1, sharey=True, figsize=figure_size, gridspec_kw={"hspace": 0.05}
-    )
-
-    bar_height = 0.1
-
     assert rta_counts.keys() == non_rta_counts.keys()
 
-    colors = colors = plt.rcParams["axes.prop_cycle"].by_key()["color"]
-    rta_positions = [i * -bar_height for i in range(len(regions))]
-    # non_rta_positions = [
-    #    -bar_height + (len(regions) + i) * -bar_height for i in range(len(regions))
-    # ]
-
-    ax_top.barh(
-        rta_positions,
-        rta_counts.values(),
-        height=bar_height,
-        color=colors,
-        alpha=0.8,
-        label=[s.upper() for s in rta_counts.keys()],
-    )
-    ax_top.set_title("Sites with RTA")
-    ax_top.xaxis.set_label_position("bottom")
-    ax_top.xaxis.tick_top()
-    ax_top.set_xlabel("Number of websites")
-
-    ax_bottom.barh(
-        rta_positions,
-        non_rta_counts.values(),
-        height=bar_height,
-        color=colors,
-        alpha=0.8,
-        # alpha=0.5,
+    fig, (ax_top, ax_bottom) = plt.subplots(
+        2,
+        1,
+        sharex=True,
+        sharey=True,
+        figsize=figure_size,
+        gridspec_kw={"hspace": 0.08},
     )
 
-    ax_bottom.set_title("Sites without RTA")
-    ax_bottom.xaxis.set_label_position("top")
-    ax_bottom.xaxis.tick_bottom()
-    ax_bottom.set_xlabel("Number of websites")
+    colors = plt.rcParams["axes.prop_cycle"].by_key()["color"]
+    region_colors = {r: colors[i % len(colors)] for i, r in enumerate(regions)}
 
-    ax_top.set_yticks(rta_positions)
-    ax_top.set_yticklabels([r.upper() for r in regions])
+    y = np.arange(len(regions))
+    y_labels = [f"{r.upper()}" for r in regions]
+    rta_values = [rta_counts[r] for r in regions]
+    non_rta_values = [non_rta_counts[r] for r in regions]
+    bar_colors = [region_colors[r] for r in regions]
 
-    ax_bottom.set_yticks(rta_positions)
-    ax_bottom.set_yticklabels([r.upper() for r in regions])
+    bar_height = 1.0
+    ax_top.barh(y, rta_values, height=bar_height, color=bar_colors, alpha=0.8)
+    ax_bottom.barh(y, non_rta_values, height=bar_height, color=bar_colors, alpha=0.8)
 
-    fig.tight_layout()
-    return fig
+    ax_top.set_yticks(y, labels=y_labels)
+    ax_bottom.set_yticks(y, labels=y_labels)
+    ax_top.set_ylim(-0.5, len(regions) - 0.5)
+    ax_bottom.set_ylim(-0.5, len(regions) - 0.5)
+    ax_top.invert_yaxis()
 
+    ax_top.xaxis.set_ticks_position("top")
+    ax_top.xaxis.set_label_position("top")
+    ax_top.tick_params(axis="x", labeltop=True, labelbottom=False)
+    ax_top.set_xlabel("Number of RTA websites with AVPS ($\\sim$5,500 total)")
 
-def providers_cdf(
-    frames: dict[str, pd.DataFrame],
-    providers: list[str],
-    production: bool = True,
-    preprocessing: Optional[Callable[[pd.DataFrame], pd.DataFrame]] = None,
-) -> plt.Figure:
-    regions = list(frames.keys())
+    ax_bottom.xaxis.set_ticks_position("bottom")
+    ax_bottom.xaxis.set_label_position("bottom")
+    ax_bottom.tick_params(axis="x", labeltop=False, labelbottom=True)
+    ax_bottom.set_xlabel("Number of non-RTA websites with AVPS ($\\sim$775,000 total)")
 
-    num_plots = len(regions)
-    fig, axs = plt.subplots(1, num_plots, figsize=(90, 90 / num_plots))
-
-    for ax, (region, df) in zip(axs, frames.items()):
-        if production:
-            df = filter_insignificant_cols(df)
-
-        if preprocessing is not None:
-            df = preprocessing(df)
-
-        names = []
-        sums = []
-
-        for col in providers:
-            if col in df.columns:
-                names.append(col)
-                sums.append(df[col].sum())
-
-        sums = np.array(sums)
-
-        sums_names = sorted(zip(sums, names), key=lambda t: t[0], reverse=True)
-        sums = np.array([cs for cs, _ in sums_names])
-        names = [n for _, n in sums_names]
-
-        freqs = sums / sums.sum()
-        cumsums = np.cumsum(freqs)
-
-        ax.set_title(region)
-        ax.tick_params(axis="x", labelrotation=45)
-        ax.step(names, cumsums)
-
-    return fig
-
-
-def upset_plot(frame: pd.DataFrame, providers: list[str]) -> plt.Figure:
-    fig, ax = plt.subplots(figsize=(20, 5))
-    ax.axis("off")
-
-    upset = UpSet(
-        upsetplot.from_indicators(
-            lambda df: df[providers].astype(bool, copy=False), data=frame
-        ),
-        orientation="vertical",
-        min_degree=2,
-        min_subset_size=5,
-        show_counts=True,
-    )
-    upset.plot(fig)
+    max_val = max([0, *rta_values, *non_rta_values])
+    ax_bottom.set_xlim(0, max_val * 1.05 if max_val else 1)
 
     return fig
 

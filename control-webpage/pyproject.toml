@@ -1,0 +1,6 @@
+[project]
+name = "control"
+version = "1.0.0"
+description = "Run the control webpage"
+requires-python = ">=3.13"
+dependencies = ["flask>=3.1.1", "requests>=2.32.4"]

@@ -1,5 +1,6 @@
 seed.txt
 *.log
+*.tar
 *.sif
 
 __pycache__/

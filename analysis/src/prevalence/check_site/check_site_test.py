@@ -69,7 +69,7 @@ def test_check_soup():
 
 
 def test_check_site():
-    params = "prevalence/fixtures", "xhamster1.desi.html"
+    params = "src/prevalence/fixtures", "xhamster1.desi.html"
     result = check_site(params)
 
     for col in COLUMN_NAMES:
@@ -79,7 +79,7 @@ def test_check_site():
 
 
 def test_check_site_col_types():
-    params = "prevalence/fixtures", "xhamster1.desi.html"
+    params = "src/prevalence/fixtures", "xhamster1.desi.html"
     result = check_site(params)
 
     for col in PROVIDER_NAMES:

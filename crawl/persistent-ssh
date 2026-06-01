@@ -1,0 +1,9 @@
+#!/bin/bash
+
+while true; do
+    ssh -D "$2" -N "$1"
+
+    date
+    echo "SSH connection lost. Reconnecting..."
+    sleep 1
+done

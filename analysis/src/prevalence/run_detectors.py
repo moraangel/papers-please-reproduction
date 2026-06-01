@@ -4,7 +4,8 @@ import json
 
 from .check_site import check_site
 
-if __name__ == "__main__":
+
+def main():
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--input-dir", type=str, help="directory containing HTML files to scan"
@@ -47,3 +48,7 @@ if __name__ == "__main__":
         output_file = os.path.join(outp, os.path.splitext(name)[0] + ".json")
         with open(output_file, "w") as f:
             f.write(json.dumps(row))
+
+
+if __name__ == "__main__":
+    main()
