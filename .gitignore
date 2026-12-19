@@ -1,0 +1,7 @@
+*.html
+crawl-out/
+det-out/
+figures/
+*.png
+*.log
+mine-tx.csv

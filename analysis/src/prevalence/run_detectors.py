@@ -38,13 +38,15 @@ def main():
     targets = os.listdir(dirp)
 
     for name in targets[args.worker : len(targets) : args.num_workers]:
+        output_file = os.path.join(outp, os.path.splitext(name)[0] + ".json")
+        if os.path.exists(output_file):
+            continue
         row = {}
         try:
             row = check_site((dirp, name))
         except BaseException:
             continue
 
-        # write to json file
         output_file = os.path.join(outp, os.path.splitext(name)[0] + ".json")
         with open(output_file, "w") as f:
             f.write(json.dumps(row))

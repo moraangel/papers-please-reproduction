@@ -2,6 +2,7 @@ import os
 import gc
 import time
 import tempfile
+import shutil
 from urllib3.exceptions import (
     HTTPError,
     NewConnectionError,
@@ -13,6 +14,8 @@ from pyvirtualdisplay import Display
 
 from selenium import webdriver
 
+from selenium.webdriver.chrome.service import Service
+
 
 def visit_website(
     page: str,
@@ -23,6 +26,12 @@ def visit_website(
     # display must exist before we run selenium
     with Display(visible=False, size=(800, 600)):
         chrome_options = webdriver.ChromeOptions()
+        chrome_options.binary_location = "/usr/bin/google-chrome"
+        chrome_options.add_argument("--ozone-platofmr=x11")
+        if proxy_port is not None:
+            chrome_options.add_argument(
+                    f"--proxy-server=socks5://127.0.0.1:{proxy_port}"
+            )
 
         # chrome_options.add_experimental_option("useAutomationExtension", False)
         # chrome_options.add_experimental_option("excludeSwitches", ["enable-automation"])
@@ -36,13 +45,14 @@ def visit_website(
         # https://stackoverflow.com/a/40528075
         chrome_options.add_argument("--dns-prefetch-disable")
         chrome_options.add_argument("ignore-certificate-errors")
-        chrome_options.add_argument(f"--user-data-dir={tempfile.mkdtemp()}")
+        user_data_dir = tempfile.mkdtemp()
+        chrome_options.add_argument(f"--user-data-dir={user_data_dir}")
 
         driver = None
         try:
-            driver = webdriver.Chrome(options=chrome_options)
-            driver.set_script_timeout(10_000)
-            driver.set_page_load_timeout(20_000)
+            driver = webdriver.Chrome(service=Service("/drivers/chromedriver"), options=chrome_options)
+            driver.set_script_timeout(30)
+            driver.set_page_load_timeout(30)
         except Exception as e:
             print(e)
             # os.system("pkill chromedriver")
@@ -106,3 +116,4 @@ def visit_website(
 
             del driver
             gc.collect()
+            shutil.rmtree(user_data_dir, ignore_errors=True)
